@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self'; sound-src 'self'">
+  <title>Foco</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container" id="appContainer">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="app-title-row">
+        <h1 class="app-title">Foco</h1>
+        <span class="app-tagline">your focus, quantified.</span>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" id="btnPin" title="窗口置顶">📌</button>
+        <button class="header-btn" id="btnModeSwitch" title="切换迷你模式">🗕</button>
+      </div>
+    </header>
+
+    <!-- Timer Section - Standard Mode -->
+    <section class="timer-section" id="timerSection">
+      <div class="timer-ring-container">
+        <svg class="timer-ring" viewBox="0 0 300 300">
+          <defs>
+            <filter id="glow">
+              <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="var(--color-primary)" flood-opacity="0.4"/>
+            </filter>
+          </defs>
+          <circle class="timer-ring-track" cx="150" cy="150" r="130" />
+          <circle class="timer-ring-glow" id="glowRing" cx="150" cy="150" r="130"
+                  stroke="var(--color-primary)" stroke-width="2" fill="none"
+                  stroke-dasharray="816.8" stroke-dashoffset="0"
+                  filter="url(#glow)" opacity="0.4" />
+          <circle class="timer-ring-progress" id="progressRing" cx="150" cy="150" r="130" />
+        </svg>
+        <div class="timer-display">
+          <span class="timer-phase" id="phaseLabel">专注工作</span>
+          <span class="timer-time" id="timeDisplay">25:00</span>
+          <span class="timer-session" id="sessionLabel">第 0 个番茄</span>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="btn btn-primary" id="btnStart">开始</button>
+        <button class="btn btn-secondary" id="btnReset">重置</button>
+      </div>
+    </section>
+
+    <!-- Timer Section - Mini Mode (hidden by default) -->
+    <section class="mini-section" id="miniSection" style="display:none">
+      <div class="mini-bar-track">
+        <div class="mini-bar-progress" id="miniProgress"></div>
+      </div>
+      <span class="mini-time" id="miniTime">25:00</span>
+    </section>
+
+    <!-- Finish animation overlay -->
+    <div class="finish-overlay" id="finishOverlay">
+      <div class="finish-particle" id="finishParticle"></div>
+    </div>
+
+    <!-- Stats Section -->
+    <section class="stats-section" id="statsSection">
+      <div class="stat-item">
+        <span class="stat-label">今日完成</span>
+        <span class="stat-value" id="todayCount">0</span>
+        <span class="stat-unit">个</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">本周完成</span>
+        <span class="stat-value" id="weekCount">0</span>
+        <span class="stat-unit">个</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">连续</span>
+        <span class="stat-value" id="streakCount">0</span>
+        <span class="stat-unit">天</span>
+      </div>
+    </section>
+
+    <!-- Tasks Section -->
+    <section class="tasks-section" id="tasksSection">
+      <div class="tasks-header">
+        <h2 class="section-title">任务</h2>
+        <span class="task-count" id="taskCount">0</span>
+      </div>
+      <div class="tasks-input-row">
+        <input type="text" class="task-input" id="taskInput" placeholder="添加任务，按 Enter 添加">
+        <button class="btn btn-small btn-add" id="btnAddTask">+</button>
+      </div>
+      <ul class="task-list" id="taskList"></ul>
+    </section>
+
+    <!-- Bottom Toolbar -->
+    <footer class="toolbar" id="toolbar">
+      <button class="toolbar-btn" id="btnSettings" title="设置 (S)">⚙️</button>
+      <button class="toolbar-btn" id="btnTheme" title="切换主题 (T)">🌙</button>
+      <button class="toolbar-btn" id="btnSound" title="白噪音">🎵</button>
+      <button class="toolbar-btn" id="btnShortcutHelp" title="快捷键 (?)">⌨️</button>
+      <button class="toolbar-btn" id="btnMinimize" title="隐藏到托盘 (M)">➖</button>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>设置</h2>
+        <button class="modal-close" id="btnSettingsClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>专注时长</label>
+          <div class="preset-row" id="presetWork">
+            <button class="preset-btn" data-value="15">15</button>
+            <button class="preset-btn preset-active" data-value="25">25</button>
+            <button class="preset-btn" data-value="30">30</button>
+            <button class="preset-btn" data-value="45">45</button>
+            <button class="preset-btn" data-value="60">60</button>
+          </div>
+          <input type="number" class="form-input" id="settingWork" min="1" max="120">
+        </div>
+        <div class="form-group">
+          <label>短休息时长（分钟）</label>
+          <div class="preset-row" id="presetShortBreak">
+            <button class="preset-btn" data-value="3">3</button>
+            <button class="preset-btn preset-active" data-value="5">5</button>
+            <button class="preset-btn" data-value="10">10</button>
+          </div>
+          <input type="number" class="form-input" id="settingShortBreak" min="1" max="60">
+        </div>
+        <div class="form-group">
+          <label>长休息时长（分钟）</label>
+          <div class="preset-row" id="presetLongBreak">
+            <button class="preset-btn" data-value="10">10</button>
+            <button class="preset-btn preset-active" data-value="15">15</button>
+            <button class="preset-btn" data-value="20">20</button>
+            <button class="preset-btn" data-value="30">30</button>
+          </div>
+          <input type="number" class="form-input" id="settingLongBreak" min="1" max="60">
+        </div>
+        <div class="form-group">
+          <label>长休息间隔（番茄数）</label>
+          <input type="number" class="form-input" id="settingSessionLimit" min="1" max="10">
+        </div>
+        <div class="form-group">
+          <label>窗口透明度</label>
+          <input type="range" class="form-range" id="settingOpacity" min="60" max="100" value="100">
+          <span class="range-value" id="opacityValue">100%</span>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="settingNotification">
+            启用桌面通知
+          </label>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="settingAutoStart">
+            自动开始下一轮
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btnSettingsSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sound Modal -->
+  <div class="modal-overlay" id="soundModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>白噪音</h2>
+        <button class="modal-close" id="btnSoundClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sound-list" id="soundList">
+          <div class="sound-item sound-item-active" data-sound="none">
+            <span>🔇</span>
+            <span>无</span>
+          </div>
+        </div>
+        <div class="form-group" id="volumeControl" style="display:none">
+          <label>音量</label>
+          <input type="range" class="form-range" id="soundVolume" min="0" max="100" value="50">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcut Help Modal -->
+  <div class="modal-overlay" id="shortcutModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>快捷键</h2>
+        <button class="modal-close" id="btnShortcutClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-list">
+          <div class="shortcut-row"><kbd>Space</kbd><span>开始 / 暂停</span></div>
+          <div class="shortcut-row"><kbd>R</kbd><span>重置</span></div>
+          <div class="shortcut-row"><kbd>N</kbd><span>新建任务</span></div>
+          <div class="shortcut-row"><kbd>T</kbd><span>切换主题</span></div>
+          <div class="shortcut-row"><kbd>S</kbd><span>打开设置</span></div>
+          <div class="shortcut-row"><kbd>P</kbd><span>窗口置顶</span></div>
+          <div class="shortcut-row"><kbd>M</kbd><span>最小化到托盘</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd><span>关闭弹窗</span></div>
+          <div class="shortcut-row shortcut-global"><kbd>⌘+⇧+P</kbd><span>全局显示/隐藏</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/window-modes.js"></script>
+  <script src="js/shortcuts.js"></script>
+</body>
+</html>
